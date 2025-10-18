@@ -1,10 +1,11 @@
 const express = require('express');
 const morgan  = require('morgan');
+const dotenv  = require('dotenv').config();
 
 const app     = express();
 
-const port    = 3000;
-const host    = '127.0.0.1';
+const host    = process.env.APP_HOST;
+const port    = process.env.APP_PORT;
 
 app.use(morgan('combined')); // https://www.npmjs.com/package/morgan
 
