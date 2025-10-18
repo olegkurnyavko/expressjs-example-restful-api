@@ -9,19 +9,27 @@ const port    = process.env.APP_PORT;
 
 app.use(morgan('combined')); // https://www.npmjs.com/package/morgan
 
-app.get   ('/api/user',     (req, res) => { res.status(200).json({message: 'Список пользователей', errCode: 0 })  })
-app.get   ('/api/user/:id', (req, res) => { res.status(200).json({message: 'Данные пользователя получены', errCode: 0 })  })
-app.patch ('/api/user/:id', (req, res) => { res.status(200).json({message: 'Данные пользователя исправлены', errCode: 0 })  })
-app.delete('/api/user/:id', (req, res) => { res.status(200).json({message: 'Пользователь удален', errCode: 0 })  })
+const userRouter = express.Router();
+const taskRouter = express.Router();
+const authRouter = express.Router();
 
-app.post  ('/api/task',     (req, res) => { res.status(200).json({message: 'Задача создана',  errCode: 0 })  })
-app.get   ('/api/task',     (req, res) => { res.status(200).json({message: 'Список задач', errCode: 0 })  })
-app.get   ('/api/task/:id', (req, res) => { res.status(200).json({message: 'Данные задачи получены', errCode: 0 })  })
-app.patch ('/api/task/:id', (req, res) => { res.status(200).json({message: 'Данные задачи исправлены', errCode: 0 })  })
-app.delete('/api/task/:id', (req, res) => { res.status(200).json({message: 'Задача удалена', errCode: 0 })  })
+app.use('/api/user', userRouter);
+app.use('/api/task', taskRouter);
+app.use('/api/auth', authRouter);
 
-app.post  ('/api/auth/signup', (req, res) => { res.status(200).json({message: 'Пользователь зарегистрирован',  errCode: 0 })  })
-app.post  ('/api/auth/signin', (req, res) => { res.status(200).json({message: 'Аутентификация пользователя выполнена',  errCode: 0 })  })
+userRouter.get   ('/',    (req, res) => { res.status(200).json({ message: 'Список всех пользователей', errCode: '0' }) } );
+userRouter.get   ('/:id', (req, res) => { res.status(200).json({ message: 'Данные пользователя с выбранным id', errCode: '0' }) } );
+userRouter.patch ('/:id', (req, res) => { res.status(200).json({ message: 'Данные пользователя с выбранным id изменены', errCode: '0' }) } );
+userRouter.delete('/:id', (req, res) => { res.status(200).json({ message: 'Пользователь с выбранным id удален', errCode: '0' }) } );
+
+taskRouter.post  ('/',    (req, res) => { res.status(200).json({ message: 'Задача создана', errCode: '0' }) } );
+taskRouter.get   ('/',    (req, res) => { res.status(200).json({ message: 'Список всех задач', errCode: '0' }) } );
+taskRouter.get   ('/:id', (req, res) => { res.status(200).json({ message: 'Данные задачи с выбранным id', errCode: '0' }) } );
+taskRouter.patch ('/:id', (req, res) => { res.status(200).json({ message: 'Задача с выбранным id измненена', errCode: '0' }) } );
+taskRouter.delete('/:id', (req, res) => { res.status(200).json({ message: 'Задача с выбранным id удалена', errCode: '0' }) } );
+
+authRouter.post('/signup', (req, res) => { res.status(200).json({ message: 'Пользователь зарегистрирован', errCode: '0' }) } );
+authRouter.post('/signin', (req, res) => { res.status(200).json({ message: 'Аутентификация пользователя выполнена', errCode: '0' }) } );
 
 app.use( (req, res) => { res.status(404).json({message:'Маршрут не существует', errCode: 1}) } )
 
