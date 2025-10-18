@@ -1,0 +1,2 @@
+module.exports.signup = (req, res) => { res.json({ message: 'Пользователь зарегистрирован', errCode: '0' }) }        
+module.exports.signin = (req, res) => { res.json({ message: 'Аутентификация пользователя выполнена', errCode: '0' }) }
