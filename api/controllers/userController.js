@@ -12,9 +12,9 @@ module.exports.getAllUsers = async (req, res) => {
             data: users
         });
     } catch (error) {
-        console.error('Ошибка при получении пользователей:', error);
+        console.error('Ошибка при получении пользователей:', error.message);
         res.status(500).json({
-            message: 'Ошибка сервера при получении пользователей',
+            message: error.message,
             errCode: '1'
         });
     }
@@ -41,9 +41,9 @@ module.exports.getUser = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Ошибка при получении пользователя:', error);
+        console.error('Ошибка при получении пользователя:', error.message);
         res.status(500).json({
-            message: 'Ошибка сервера при получении пользователя',
+            message: error.message,
             errCode: '2'
         });
     }
@@ -78,9 +78,9 @@ module.exports.updateUser = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Ошибка при обновлении пользователя:', error);
+        console.error('Ошибка при обновлении пользователя:', error.message);
         res.status(500).json({
-            message: 'Ошибка сервера при обновлении пользователя',
+            message: error.message,
             errCode: '2'
         });
     }
@@ -115,3 +115,41 @@ module.exports.deleteUser = async (req, res) => {
         });
     }
 };
+
+
+module.exports.uploadAvatar = async (req, res) => {
+    try {
+        const { id } = req.params; // id пользователя из URL
+        const avatar = req.file;
+
+        const avatarPath = req.file ? `/uploads/${avatar.filename}` : null;
+        
+
+        // Проверяем, существует ли пользователь
+        const user = await User.findByPk(id);
+        if (!user) {
+            return res.status(404).json({
+                message: 'Пользователь не найден',
+                errCode: '1'
+            });
+        }
+
+        // Записываем путь к аватару в БД
+        await user.update({
+            avatar_path: avatarPath,
+        });
+
+        res.json({
+            message: 'Аватар пользователя с выбранным id загружен',
+            errCode: '0',
+            data: user
+        });
+    } catch (error) {
+        console.error('Ошибка при загрузке аватара пользователя:', error.message);
+        res.status(500).json({
+            message: error.message,
+            errCode: '2'
+        });
+    }
+};
+
