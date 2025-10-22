@@ -3,7 +3,7 @@ const { Task, User } = require('../models'); // импортируем моде�
 
 module.exports.getProfile = async (req, res) => {
     try {
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const user = await User.findByPk(userId, {
             attributes: ['id', 'email', 'password', 'is_active'], // выбираем нужные поля
         });
@@ -23,8 +23,8 @@ module.exports.getProfile = async (req, res) => {
     } catch (error) {
         console.error('Ошибка при получении пользователя:', error.message);
         res.status(500).json({
-            message: error.message,
-            errCode: '2'
+            message: `Ошибка при получении пользователя: ${error.message}`,
+            errCode: '1'
         });
     }
 };
@@ -32,7 +32,7 @@ module.exports.getProfile = async (req, res) => {
 
 module.exports.updateProfile = async (req, res) => {
     try {
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const { email, password, name, is_active } = req.body;
 
         // Проверяем, существует ли пользователь
@@ -60,7 +60,7 @@ module.exports.updateProfile = async (req, res) => {
     } catch (error) {
         console.error('Ошибка при обновлении пользователя:', error.message);
         res.status(500).json({
-            message: error.message,
+            message: `Ошибка при обновлении пользователя: ${error.message}`,
             errCode: '2'
         });
     }
@@ -69,7 +69,7 @@ module.exports.updateProfile = async (req, res) => {
 
 module.exports.deleteProfile = async (req, res) => {
     try {
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const user = await User.findByPk(userId);
         if (!user) {
             return res.status(404).json({
@@ -88,7 +88,7 @@ module.exports.deleteProfile = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: `Ошибка сервера при удалении пользователя: ${error.message}`,
-            errCode: '2'
+            errCode: '3'
         });
     }
 };
@@ -96,7 +96,7 @@ module.exports.deleteProfile = async (req, res) => {
 
 module.exports.uploadAvatar = async (req, res) => {
     try {
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const avatar = req.file;
 
         const avatarPath = req.file ? `/uploads/${avatar.filename}` : null;
@@ -122,11 +122,47 @@ module.exports.uploadAvatar = async (req, res) => {
             data: user
         });
     } catch (error) {
+
         console.error('Ошибка при загрузке аватара пользователя:', error.message);
         res.status(500).json({
-            message: error.message,
-            errCode: '2'
+            message: `Ошибка при загрузке аватара пользователя: ${error.message}`,
+            errCode: '4'
         });
+
+    }
+};
+
+module.exports.deleteAvatar = async (req, res) => {
+    try {
+        const { userId } = req.userData; // получаем id из токена
+
+        // Проверяем, существует ли пользователь
+        const user = await User.findByPk(userId);
+        if (!user) {
+            return res.status(404).json({
+                message: 'Пользователь не найден',
+                errCode: '1'
+            });
+        }
+
+        // Записываем путь к аватару в БД
+        await user.update({
+            avatar_path: '',
+        });
+
+        res.json({
+            message: 'Аватар пользователя с выбранным id удален',
+            errCode: '0',
+            data: user
+        });
+    } catch (error) {
+
+        console.error('Ошибка при удалении аватара пользователя:', error.message);
+        res.status(500).json({
+            message: `Ошибка при удалении аватара пользователя: ${error.message}`,
+            errCode: '5'
+        });
+
     }
 };
 
@@ -137,7 +173,7 @@ module.exports.createUserTask = async (req, res) => {
     try {
         const { title, description, status, priority, due_date } = req.body;
 
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
 
         // Проверка обязательных полей
         if (!title || !userId) {
@@ -166,7 +202,7 @@ module.exports.createUserTask = async (req, res) => {
         console.error('Ошибка при создании задачи:', error.message);
         res.status(500).json({
             message: `Ошибка сервера при создании задачи: ${error.message}`,
-            errCode: '2'
+            errCode: '6'
         });
     }
 };
@@ -174,7 +210,7 @@ module.exports.createUserTask = async (req, res) => {
 
 module.exports.getAllUserTasks = async (req, res) => {
     try {
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const tasks = await Task.findAll({
             attributes: ['id', 'title', 'description', 'status', 'priority', 'due_date'], // нужные поля
             where: { user_id: userId }, //    фильтруем по userId
@@ -195,7 +231,7 @@ module.exports.getAllUserTasks = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: `Ошибка сервера при получении задач: ${error.message}`,
-            errCode: '1'
+            errCode: '7'
         });
     }
 };
@@ -204,7 +240,7 @@ module.exports.getAllUserTasks = async (req, res) => {
 module.exports.getUserTask = async (req, res) => {
     try {
         const { taskId } = req.params;   // id задачи из URL
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const task = await Task.findOne({
             where: { id: taskId, user_id: userId },
             attributes: ['id', 'title', 'description', 'status', 'priority', 'due_date'],
@@ -230,11 +266,13 @@ module.exports.getUserTask = async (req, res) => {
             data: task
         });
     } catch (error) {
+
         console.error('Ошибка при получении задачи:', error);
         res.status(500).json({
             message: `Ошибка сервера при получении задачи: ${error.message}`,
-            errCode: '2'
+            errCode: '8'
         });
+
     }
 };
 
@@ -242,7 +280,7 @@ module.exports.getUserTask = async (req, res) => {
 module.exports.updateUserTask = async (req, res) => {
     try {
         const { taskId } = req.params; // id задачи из URL
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         const { title, description, status, priority, dueDate } = req.body;
 
         // Проверяем, существует ли задача
@@ -272,11 +310,13 @@ module.exports.updateUserTask = async (req, res) => {
             data: task
         });
     } catch (error) {
+
         console.error('Ошибка при обновлении задачи:', error);
         res.status(500).json({
             message: 'Ошибка сервера при обновлении задачи',
-            errCode: '2'
+            errCode: '9'
         });
+
     }
 };
 
@@ -284,7 +324,7 @@ module.exports.updateUserTask = async (req, res) => {
 module.exports.deleteUserTask = async (req, res) => {
     try {
         const { taskId } = req.params;   // id задачи из URL (/task/:id)
-        const { userId } = req.params; // id пользователя из URL
+        const { userId } = req.userData; // получаем id из токена
         // Проверяем, существует ли задача
         const task = await Task.findOne({
             where: { id: taskId, user_id: userId }
@@ -307,7 +347,7 @@ module.exports.deleteUserTask = async (req, res) => {
         console.error('Ошибка при удалении задачи:', error);
         res.status(500).json({
             message: `Ошибка сервера при удалении задачи: ${error.message}`,
-            errCode: '2'
+            errCode: '10'
         });
     }
 };

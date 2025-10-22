@@ -4,15 +4,19 @@ const uploadAvatar = require('../middleware/uploadAvatar');
 
 const meController = require('../controllers/meController');
 
-meRouter.get   ('/:userId',        meController.getProfile      );
-meRouter.patch ('/:userId',        meController.updateProfile   );
-meRouter.delete('/:userId',        meController.deleteProfile   );
-meRouter.post  ('/:userId/upload', uploadAvatar, meController.uploadAvatar);
+// В данных запросах id пользователя, для которого нужно получить данные, создать/изменить
+// задачу и т.п. берется из токена
 
-meRouter.post  ('/:userId/task',         meController.createUserTask  );
-meRouter.get   ('/:userId/task',         meController.getAllUserTasks );
-meRouter.get   ('/:userId/task/:taskId', meController.getUserTask     );
-meRouter.patch ('/:userId/task/:taskId', meController.updateUserTask  );
-meRouter.delete('/:userId/task/:taskId', meController.deleteUserTask  );
+meRouter.get   ('/',       meController.getProfile      );
+meRouter.patch ('/',       meController.updateProfile   );
+meRouter.delete('/',       meController.deleteProfile   );
+meRouter.post  ('/upload', uploadAvatar, meController.uploadAvatar);
+meRouter.delete('/upload', uploadAvatar, meController.deleteAvatar);
+
+meRouter.post  ('/task',         meController.createUserTask   );
+meRouter.get   ('/task',         meController.getAllUserTasks  );
+meRouter.get   ('/task/:taskId', meController.getUserTask      );
+meRouter.patch ('/task/:taskId', meController.updateUserTask   );
+meRouter.delete('/task/:taskId', meController.deleteUserTask   );
 
 module.exports = meRouter;

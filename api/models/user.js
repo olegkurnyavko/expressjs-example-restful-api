@@ -21,6 +21,7 @@ module.exports = (sequelize, DataTypes) => {
     email: DataTypes.STRING,
     password: DataTypes.STRING,
     name: DataTypes.STRING,
+    role: DataTypes.STRING,
     avatar_path: DataTypes.STRING,
     is_active: DataTypes.BOOLEAN
   }, {

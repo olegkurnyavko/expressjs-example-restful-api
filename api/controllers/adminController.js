@@ -3,6 +3,13 @@ const { Task, User } = require('../models'); // импортируем моде�
 
 module.exports.getAllUsers = async (req, res) => {
     try {
+        
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code  = 403;
+            throw err;
+        };
+
         const users = await User.findAll({
             attributes: ['id', 'email', 'password', 'is_active'] // выбираем только нужные поля
         });
@@ -13,9 +20,12 @@ module.exports.getAllUsers = async (req, res) => {
             data: users
         });
     } catch (error) {
-        console.error('Ошибка при получении пользователей:', error.message);
-        res.status(500).json({
-            message: error.message,
+        
+        let statusCode = 500;
+        if (error.code == 403) {  statusCode = error.code  }
+        
+        res.status(statusCode).json({
+            message: `Ошибка при получении пользователей: ${error.message}`,
             errCode: '1'
         });
     }
@@ -24,6 +34,13 @@ module.exports.getAllUsers = async (req, res) => {
 
 module.exports.getUser = async (req, res) => {
     try {
+
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code = 403;
+            throw err;
+        };
+
         const { userId } = req.params; // получаем id из URL
         const user = await User.findByPk(userId, {
             attributes: ['id', 'email', 'password', 'is_active'] // выбираем нужные поля
@@ -42,17 +59,28 @@ module.exports.getUser = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Ошибка при получении пользователя:', error.message);
-        res.status(500).json({
-            message: error.message,
+
+        let statusCode = 500;
+        if (error.code == 403) { statusCode = error.code }
+
+        res.status(statusCode).json({
+            message: `Ошибка при получении пользователя: ${error.message}`,
             errCode: '2'
         });
+
     }
 };
 
 
 module.exports.deleteUser = async (req, res) => {
     try {
+
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code = 403;
+            throw err;
+        };
+
         const { userId } = req.params; // берём id из URL (/users/:id)
 
         // Ищем пользователя
@@ -72,20 +100,29 @@ module.exports.deleteUser = async (req, res) => {
             errCode: '0'
         });
     } catch (error) {
-        console.error('Ошибка при удалении пользователя:', error);
-        res.status(500).json({
-            message: 'Ошибка сервера при удалении пользователя',
-            errCode: '2'
+
+        let statusCode = 500;
+        if (error.code == 403) { statusCode = error.code }
+
+        res.status(statusCode).json({
+            message: `Ошибка сервера при удалении пользователя: ${error.message}`,
+            errCode: '3'
         });
+
     }
 };
 
 
-// ----------------------------------------------------
-
-
+// -----------------------------------------------------
 module.exports.getAllTasks = async (req, res) => {
     try {
+
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code = 403;
+            throw err;
+        };
+
         const tasks = await Task.findAll({
             attributes: ['id', 'title', 'description', 'status', 'priority', 'due_date'], // нужные поля
             include: [
@@ -103,17 +140,28 @@ module.exports.getAllTasks = async (req, res) => {
             data: tasks
         });
     } catch (error) {
-        console.error('Ошибка при получении задач:', error);
-        res.status(500).json({
-            message: 'Ошибка сервера при получении задач',
-            errCode: '1'
+
+        let statusCode = 500;
+        if (error.code == 403) { statusCode = error.code }
+
+        res.status(statusCode).json({
+            message: `Ошибка сервера при получении задач: ${error.message}`,
+            errCode: '4'
         });
+
     }
 };
 
 
 module.exports.getTask = async (req, res) => {
     try {
+
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code = 403;
+            throw err;
+        };
+
         const { taskId } = req.params; // id задачи из URL
 
         const task = await Task.findByPk(taskId, {
@@ -140,11 +188,15 @@ module.exports.getTask = async (req, res) => {
             data: task
         });
     } catch (error) {
-        console.error('Ошибка при получении задачи:', error);
-        res.status(500).json({
-            message: 'Ошибка сервера при получении задачи',
-            errCode: '2'
+        
+        let statusCode = 500;
+        if (error.code == 403) { statusCode = error.code }
+
+        res.status(statusCode).json({
+            message: `Ошибка сервера при получении задачи: ${error.message}`,
+            errCode: '5'
         });
+
     }
 };
 
@@ -152,7 +204,14 @@ module.exports.getTask = async (req, res) => {
 module.exports.getUserTasks = async (req, res) => {
     try {
 
-        const { userId } = req.params; // id пользователя из URL
+        if (req.userData.role != 'admin') {
+            const err = new Error("доступ запрещен");
+            err.code = 403;
+            throw err;
+        };
+
+        const { userId } = req.params; // id задачи из URL
+
         const tasks = await Task.findAll({
             attributes: ['id', 'title', 'description', 'status', 'priority', 'due_date'], // нужные поля
             where: { user_id: userId },
@@ -170,14 +229,19 @@ module.exports.getUserTasks = async (req, res) => {
             errCode: '0',
             data: tasks
         });
-
     } catch (error) {
-        console.error('Ошибка при получении задач:', error);
-        res.status(500).json({
-            message: 'Ошибка сервера при получении задач',
-            errCode: '1'
+
+        let statusCode = 500;
+        if (error.code == 403) { statusCode = error.code }
+
+        res.status(statusCode).json({
+            message: `Ошибка сервера при получении задач: ${error.message}`,
+            errCode: '6'
         });
 
     }
 };
+
+
+
 

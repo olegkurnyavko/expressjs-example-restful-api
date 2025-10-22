@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 module.exports.signup = async (req, res) => {
 
     try {
-        const { email, password } = req.body;
+        const { email, password, name, role } = req.body;
 
         // Проверка на заполнение полей
         if (!email || !password) {
@@ -31,6 +31,8 @@ module.exports.signup = async (req, res) => {
         const newUser = await User.create({
             email,
             password: hashedPassword,
+            name,
+            role,
             is_active: true
         });
 
@@ -84,7 +86,7 @@ module.exports.signin = async (req, res) => {
 
         // Генерация JWT-токена
         const token = jwt.sign(
-            { id: user.id, email: user.email },
+            { userId: user.id, email: user.email, role: user.role },
             process.env.JWT_SECRET, // ключ лучше хранить в .env
             { expiresIn: '1h' }
         );
@@ -99,9 +101,9 @@ module.exports.signin = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Ошибка при аутентификации:', error);
+        console.error('Ошибка при аутентификации:', error.message);
         res.status(500).json({
-            message: 'Ошибка сервера при аутентификации',
+            message: `Ошибка сервера при аутентификации ${error.message}`,
             errCode: '4'
         });
     }
